@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2447">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel · Diário de Obra</title>
+  <link rel="icon" href="icones/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/painel.css?v=26">
+</head>
+<body>
+
+  <!-- ======================= Tela de senha ======================= -->
+  <section class="tela" id="tela-senha">
+    <div class="senha-caixa">
+      <div class="senha-icone" id="iconeSenha"></div>
+      <h1>Painel restrito</h1>
+
+      <p class="ajuda">Digite a senha do painel para ver os registros de todos os engenheiros.</p>
+      <form id="formLogin" novalidate>
+        <div class="campo">
+          <label class="rotulo" for="senhaAtual">Senha</label>
+          <input class="entrada" id="senhaAtual" type="password" autocomplete="current-password">
+        </div>
+        <p class="erro" id="erroSenhaLogin" role="alert"></p>
+        <button type="submit" class="btn btn-primario btn-bloco btn-grande" id="btnEntrar">Entrar</button>
+      </form>
+
+      <div class="aviso-servidor" id="avisoServidor" hidden></div>
+
+      <p class="aviso-local">
+        A senha é a que você cadastrou no Cloudflare (variável PAINEL_SENHA).
+        Para trocar, mude lá e publique o site de novo.
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================= Painel ======================= -->
+  <section class="tela" id="tela-painel" hidden>
+    <header class="painel-topo">
+      <div>
+        <h1>Painel por empresa</h1>
+        <p class="painel-topo-sub" id="painelResumo"></p>
+      </div>
+      <div class="painel-topo-acoes">
+        <button type="button" class="btn btn-texto btn-pequeno" id="btnAtualizar">Atualizar</button>
+        <button type="button" class="btn btn-secundario btn-pequeno" id="btnSair">Sair</button>
+      </div>
+    </header>
+
+    <div class="painel-filtros">
+      <div class="campo">
+        <label class="rotulo" for="filtroInicio">De</label>
+        <input class="entrada" id="filtroInicio" type="date">
+      </div>
+      <div class="campo">
+        <label class="rotulo" for="filtroFim">Até</label>
+        <input class="entrada" id="filtroFim" type="date">
+      </div>
+      <div class="filtros-acoes">
+        <button type="button" class="btn btn-secundario" id="btnLimparFiltro">Ver tudo</button>
+        <button type="button" class="btn btn-primario" id="btnPdfGeral" data-pdf-geral>Baixar PDF geral</button>
+      </div>
+    </div>
+
+    <div id="painelVazio" class="vazio" hidden>Ainda não chegou nenhum registro ao servidor.</div>
+
+    <div id="gradeEmpresas" class="grade-empresas"></div>
+
+    <div id="detalheEmpresa" class="detalhe-empresa" hidden>
+      <div class="detalhe-topo">
+        <h2 id="detalheEmpresaNome"></h2>
+        <div class="detalhe-topo-acoes">
+          <button type="button" class="btn btn-secundario btn-pequeno" id="btnFecharDetalhe">Fechar</button>
+          <button type="button" class="btn btn-primario btn-pequeno" id="btnPdfEmpresa" data-pdf-empresa>Baixar PDF da empresa</button>
+        </div>
+      </div>
+      <div id="resumoDiametros" class="resumo-diametros"></div>
+      <div id="resumoPocos" class="resumo-pocos"></div>
+      <div class="tabela-wrap">
+        <table class="tabela-registros">
+          <thead>
+            <tr>
+              <th>Data</th><th>Código</th><th>Responsável</th><th>Atividade</th><th>Método</th>
+              <th>Tipo de obra</th><th>Ø</th><th>Cidade/UF</th><th>Clima</th><th>Produção</th><th>PI</th><th>PV</th><th>Fotos</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="corpoTabelaRegistros"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confirmação -->
+  <div class="dialogo" id="dialogo" hidden>
+    <div class="dialogo-caixa" role="alertdialog" aria-modal="true" aria-labelledby="dialogoTitulo" aria-describedby="dialogoTexto">
+      <h2 id="dialogoTitulo"></h2>
+      <p id="dialogoTexto"></p>
+      <div class="dialogo-acoes">
+        <button type="button" class="btn btn-secundario" id="dialogoNao">Cancelar</button>
+        <button type="button" class="btn btn-primario" id="dialogoSim">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/regras.js"></script>
+  <script src="assets/js/util.js"></script>
+  <script src="assets/js/armazem.js"></script>
+  <script src="assets/js/pdf.js"></script>
+  <script src="assets/js/servidor.js?v=26"></script>
+  <script src="assets/js/painel.js?v=26"></script>
+</body>
+</html>

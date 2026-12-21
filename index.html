@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2447">
+  <meta name="description" content="Registro diário das frentes de serviço de saneamento.">
+  <title>Diário de Obra</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Diário de Obra">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="app">
+
+  <!-- Barra superior -->
+  <header class="barra" id="barra">
+    <button type="button" class="barra-botao" id="btnVoltar" aria-label="Voltar" hidden><svg class="ic"><use href="#i-voltar"/></svg></button>
+    <span id="espacoEsq" aria-hidden="true"></span>
+    <div class="barra-centro">
+      <img class="barra-logo" id="barraLogo" src="icones/favicon.svg" alt="" width="30" height="30">
+      <div class="barra-titulo"><strong id="barraTitulo">Diário de Obra</strong><span id="barraSub" hidden></span></div>
+    </div>
+    <span id="espacoDir" aria-hidden="true"></span>
+  </header>
+  <div class="tubulacao" id="tubulacao" aria-hidden="true" hidden></div>
+
+  <main id="principal">
+
+    <!-- INÍCIO -->
+    <section class="tela" id="tela-inicio" hidden>
+      <div class="boas-vindas">
+        <div class="boas-vindas-dentro">
+          <h1 id="saudacao">Olá</h1>
+          <span class="hoje" id="hojeTexto"></span>
+        </div>
+      </div>
+      <div class="inicio">
+        <div id="cartaoRegistro"></div>
+        <div id="cartoesExtras"></div>
+        <div class="secao-titulo"><h2>Registros deste aparelho</h2><span id="historicoQtd"></span></div>
+        <div class="historico" id="historico"></div>
+        <button type="button" class="btn btn-texto descartar" id="btnApagarHistorico" hidden>Apagar histórico deste aparelho</button>
+        <div id="efetivosSalvos"></div>
+        <p class="rodape-inicio" id="rodapeEnvio">Cada registro concluído é enviado para o painel da obra. Sem internet, ele fica guardado aqui e é enviado sozinho quando a conexão voltar.</p>
+      </div>
+    </section>
+
+    <!-- ETAPAS DO REGISTRO -->
+    <section class="tela" id="tela-etapas" hidden>
+      <!-- 0. Nome do responsável pela obra -->
+      <div class="conteudo etapa" data-etapa="0" hidden>
+        <h1 class="titulo-etapa" tabindex="-1">Qual o seu nome?</h1>
+        <p class="ajuda">Esse nome vai aparecer no relatório como o responsável pela obra.</p>
+        <label class="campo">
+          <span class="rotulo">Nome do responsável pela obra</span>
+          <input class="entrada" id="nome" autocomplete="name" maxlength="80" placeholder="Nome completo" enterkeyhint="next">
+        </label>
+      </div>
+
+      <!-- 1. Data -->
+      <div class="conteudo etapa" data-etapa="1" hidden>
+        <h1 class="titulo-etapa" tabindex="-1">Qual a data do serviço?</h1>
+        <p class="ajuda">Use as setas para mudar o dia.</p>
+        <div class="data-escolha">
+          <button type="button" class="seta-data" data-dia="-1" aria-label="Dia anterior"><svg class="ic"><use href="#i-voltar"/></svg></button>
+          <div class="folha-data" aria-live="polite">
+            <span class="mes" id="dataMes"></span>
+            <span class="dia" id="dataDia"></span>
+            <span class="semana" id="dataSemana"></span>
+          </div>
+          <button type="button" class="seta-data" data-dia="1" aria-label="Próximo dia"><svg class="ic"><use href="#i-avancar"/></svg></button>
+        </div>
+        <div class="atalhos">
+          <button type="button" class="chip" data-atalho="-1" aria-pressed="false">Ontem</button>
+          <button type="button" class="chip" data-atalho="0" aria-pressed="false">Hoje</button>
+          <button type="button" class="chip" data-atalho="1" aria-pressed="false">Amanhã</button>
+        </div>
+        <label class="campo data-outra">
+          <span class="rotulo">Outra data</span>
+          <input class="entrada" type="date" id="campoData" min="2000-01-01" max="2099-12-31">
+        </label>
+      </div>
+
+      <!-- 2. Clima (manhã e tarde) -->
+      <div class="conteudo etapa" data-etapa="2" hidden>
+        <h1 class="titulo-etapa" tabindex="-1">Como estava o tempo?</h1>
+        <p class="ajuda">Marque o tempo da manhã e o da tarde. Se não souber um dos períodos, deixe sem marcar.</p>
+        <h2 class="subtitulo" id="tituloClimaManha">Clima da manhã</h2>
+        <div class="clima-grade" id="listaClimaManha" role="radiogroup" aria-labelledby="tituloClimaManha"></div>
+        <h2 class="subtitulo" id="tituloClimaTarde">Clima da tarde</h2>
+        <div class="clima-grade" id="listaClimaTarde" role="radiogroup" aria-labelledby="tituloClimaTarde"></div>
+      </div>
+
+      <!-- 3. Empresa -->
+      <div class="conteudo etapa" data-etapa="3" hidden>
+        <h1 class="titulo-etapa" tabindex="-1">De qual empresa você é?</h1>
+        <p class="ajuda">Empresa responsável por esta frente de serviço.</p>
+        <div class="opcoes" id="listaEmpresas" role="radiogroup" aria-label="Empresa"></div>
+      </div>
+
+      <!-- 4. Local -->
+      <div class="conteudo etapa" data-etapa="4" hidden>
+        <h1 class="titulo-etapa" tabindex="-1">Onde fica a frente de serviço?</h1>
+        <p class="ajuda">Digite o CEP. O endereço é preenchido sozinho.</p>
+        <label class="campo">
+          <span class="rotulo">CEP da obra</span>
+          <span class="cep-caixa">
+            <input class="entrada entrada-cep" id="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" enterkeyhint="next">
+            <span class="cep-estado" id="cepEstado" aria-hidden="true"></span>
+          </span>
+        </label>
+        <p class="mensagem" id="cepMensagem" role="status"></p>
+        <a class="link-ajuda" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sabe o CEP? Consultar nos Correios</a>
+        <div class="grupo" id="grupoEndereco" hidden>
+          <p class="grupo-titulo"><svg class="ic"><use href="#i-local"/></svg>Endereço da obra</p>
+          <label class="campo"><span class="rotulo">Rua (logradouro)</span>
+            <input class="entrada" id="logradouro" autocomplete="off" maxlength="200" enterkeyhint="next"></label>
+          <div class="linha-2">
+            <label class="campo"><span class="rotulo">Número</span>
+              <input class="entrada" id="numero" autocomplete="off" maxlength="20" placeholder="S/N" enterkeyhint="next"></label>
+            <label class="campo"><span class="rotulo">Bairro</span>
+              <input class="entrada" id="bairro" autocomplete="off" maxlength="120" enterkeyhint="next"></label>
+          </div>
+          <div class="linha-2 cidade">
+            <label class="campo"><span class="rotulo">Cidade</span>
+              <input class="entrada" id="cidade" autocomplete="off" maxlength="120" enterkeyhint="next"></label>
+            <label class="campo"><span class="rotulo">UF</span>
+              <input class="entrada" id="uf" autocomplete="off" maxlength="2" autocapitalize="characters" enterkeyhint="next"></label>
+          </div>
+          <label class="campo"><span class="rotulo">Ponto de referência <small>(opcional)</small></span>
+            <input class="entrada" id="referencia" autocomplete="off" maxlength="200" enterkeyhint="done"></label>
+        </div>
+      </div>
+
+      <!-- 5. Atividade, método e diâmetro -->
+      <div class="conteudo etapa" data-etapa="5" hidden>
+        <h1 class="titulo-etapa" tabindex="-1">Qual atividade foi executada?</h1>
+        <p class="ajuda">Escolha a atividade, o método executivo, o tipo de obra e o diâmetro da rede.</p>
+        <div class="opcoes" id="listaAtividades" role="radiogroup" aria-label="Atividade"></div>
+        <h2 class="subtitulo" id="tituloMetodo">Método executivo</h2>
+        <div class="opcoes duas" id="listaMetodos" role="radiogroup" aria-labelledby="tituloMetodo"></div>
+        <h2 class="subtitulo" id="tituloTipoObra">Tipo de obra</h2>
+        <div class="opcoes duas" id="listaTiposObra" role="radiogroup" aria-labelledby="tituloTipoObra"></div>
+        <h2 class="subtitulo" id="tituloDiametro">Diâmetro da rede</h2>
+        <div class="opcoes" id="listaDiametros" role="radiogroup" aria-labelledby="tituloDiametro"></div>
+      </div>
+
+      <!-- 6. Produção -->
+      <div class="conteudo etapa" data-etapa="6" hidden>
+        <h1 class="titulo-etapa" tabindex="-1">Quanto foi executado?</h1>
+        <p class="ajuda">Metragem linear executada no dia. Se a equipe não produziu, marque "Não houve produção".</p>
+        <p class="contexto" id="contextoProducao"></p>
+        <div class="opcoes sem-producao">
+          <button type="button" class="opcao" role="checkbox" aria-checked="false" id="btnSemProducao">
+            <span class="marca" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-parado"/></svg></span>
+            <span class="texto"><strong>Não houve produção</strong><small>Nenhum metro de rede e nenhum poço executado no dia</small></span>
+            <span class="radio" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>
+          </button>
+        </div>
+        <div id="grupoProducao">
+          <label class="trena">
+            <span class="trena-linha">
+              <input id="producao" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Metragem executada, em metros" enterkeyhint="done">
+              <span class="unidade">m</span>
+            </span>
+            <span class="regua" aria-hidden="true"></span>
+          </label>
+          <div class="chips centro">
+            <button type="button" class="chip" data-somar="-1">−1 m</button>
+            <button type="button" class="chip" data-somar="1">+1 m</button>
+            <button type="button" class="chip" data-somar="5">+5 m</button>
+            <button type="button" class="chip" data-somar="10">+10 m</button>
+            <button type="button" class="chip" data-somar="0">Zerar</button>
+          </div>
+
+          <div class="estruturas">
+            <p class="estruturas-rotulo">Poços construídos no dia <small>se houver</small></p>
+            <div class="estruturas-grade">
+              <div class="estrutura-cartao">
+                <div class="estrutura-topo">
+                  <span class="pocotampa" aria-hidden="true"></span>
+                  <div class="estrutura-nome"><strong>PI</strong><small>Poço de inspeção</small></div>
+                </div>
+                <div class="estrutura-linha">
+                  <span class="estrutura-rotulo">Quantidade</span>
+                  <div class="contador">
+                    <button type="button" class="contador-botao" data-contador="piQtd" data-passo="-1" aria-label="Diminuir quantidade de PI">−</button>
+                    <span class="contador-valor" id="piQtdValor">0</span>
+                    <button type="button" class="contador-botao" data-contador="piQtd" data-passo="1" aria-label="Aumentar quantidade de PI">+</button>
+                  </div>
+                </div>
+                <label class="estrutura-linha">
+                  <span class="estrutura-rotulo">Profundidade total</span>
+                  <span class="estrutura-entrada">
+                    <input id="piProfundidade" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Profundidade total dos PI construídos, em metros" enterkeyhint="done">
+                    <span class="unidade">m</span>
+                  </span>
+                </label>
+              </div>
+              <div class="estrutura-cartao">
+                <div class="estrutura-topo">
+                  <span class="pocotampa" aria-hidden="true"></span>
+                  <div class="estrutura-nome"><strong>PV</strong><small>Poço de visita</small></div>
+                </div>
+                <div class="estrutura-linha">
+                  <span class="estrutura-rotulo">Quantidade</span>
+                  <div class="contador">
+                    <button type="button" class="contador-botao" data-contador="pvQtd" data-passo="-1" aria-label="Diminuir quantidade de PV">−</button>
+                    <span class="contador-valor" id="pvQtdValor">0</span>
+                    <button type="button" class="contador-botao" data-contador="pvQtd" data-passo="1" aria-label="Aumentar quantidade de PV">+</button>
+                  </div>
+                </div>
+                <label class="estrutura-linha">
+                  <span class="estrutura-rotulo">Profundidade total</span>
+                  <span class="estrutura-entrada">
+                    <input id="pvProfundidade" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Profundidade total dos PV construídos, em metros" enterkeyhint="done">
+                    <span class="unidade">m</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Ocorrências -->
+      <div class="conteudo etapa" data-etapa="7" hidden>
+        <h1 class="titulo-etapa" tabindex="-1">Teve ocorrência no dia?</h1>
+        <p class="ajuda">Marque tudo o que aconteceu.</p>
+        <div class="chips" id="listaOcorrencias"></div>
+        <label class="campo ocorrencias-texto">
+          <span class="rotulo">Descrição <small>(opcional se marcou acima)</small></span>
+          <textarea class="entrada" id="descricao" rows="5" maxlength="3000"></textarea>
+        </label>
+      </div>
+      <div class="conteudo"><p class="erro" id="erroEtapa" role="alert"></p></div>
+    </section>
+
+    <!-- REVISAR E CONCLUIR -->
+    <section class="tela" id="tela-revisao" hidden>
+      <div class="conteudo">
+        <h1 class="titulo-etapa" tabindex="-1">Revise antes de concluir</h1>
+        <p class="ajuda">Toque em Alterar para corrigir.</p>
+        <div id="fichaRevisao"></div>
+        <div class="fotos-bloco">
+          <div class="fotos-topo"><h2>Fotos do serviço</h2><span id="fotosQtd"></span></div>
+          <div class="fotos-grade" id="fotosGrade"></div>
+          <p class="fotos-vazio" id="fotosVazio">Nenhuma foto ainda. As fotos são opcionais.</p>
+          <div class="processando" id="fotosProcessando" hidden><span class="giro"></span>Preparando foto…</div>
+          <div class="fotos-botoes">
+            <label class="btn btn-secundario" for="inputCamera"><svg class="ic"><use href="#i-camera"/></svg>Tirar foto</label>
+            <label class="btn btn-secundario" for="inputGaleria"><svg class="ic"><use href="#i-galeria"/></svg>Da galeria</label>
+          </div>
+          <input class="so-leitor" type="file" id="inputCamera" accept="image/*" capture="environment" tabindex="-1">
+          <input class="so-leitor" type="file" id="inputGaleria" accept="image/*" multiple tabindex="-1">
+        </div>
+        <div class="acoes-doc">
+          <button type="button" class="btn btn-secundario" data-pdf="baixar" data-origem="revisao"><svg class="ic"><use href="#i-pdf"/></svg>Gerar PDF</button>
+          <button type="button" class="btn btn-secundario" data-pdf="compartilhar" data-origem="revisao"><svg class="ic"><use href="#i-compartilhar"/></svg>Compartilhar</button>
+        </div>
+        <p class="erro" id="erroRevisao" role="alert"></p>
+        <button type="button" class="btn btn-texto descartar" id="btnDescartar">Descartar este registro</button>
+      </div>
+    </section>
+
+    <!-- RESULTADO -->
+    <section class="tela" id="tela-resultado" hidden>
+      <div class="conteudo resultado" id="resultadoConteudo"></div>
+    </section>
+
+    <!-- DETALHE DE UM REGISTRO DO HISTÓRICO -->
+    <section class="tela" id="tela-detalhe" hidden>
+      <div class="conteudo" id="detalheConteudo"></div>
+    </section>
+
+    <!-- EFETIVO DO DIA (montado por efetivo.js; PDF em efetivo-pdf.js) -->
+    <section class="tela" id="tela-efetivo" hidden>
+      <div class="conteudo efetivo" id="efetivoConteudo"></div>
+    </section>
+
+    <!-- EFETIVO SALVO NESTE CELULAR (ver, PDF, editar, excluir) -->
+    <section class="tela" id="tela-efetivo-salvo" hidden>
+      <div class="conteudo" id="efetivoSalvoConteudo"></div>
+    </section>
+  </main>
+
+  <!-- Ação principal -->
+  <footer class="rodape" id="rodape" hidden>
+    <div class="rodape-dentro">
+      <button type="button" class="btn btn-primario btn-grande btn-bloco" id="btnPrincipal">Continuar</button>
+    </div>
+  </footer>
+
+  <!-- Confirmação -->
+  <div class="dialogo" id="dialogo" hidden>
+    <div class="dialogo-caixa" role="alertdialog" aria-modal="true" aria-labelledby="dialogoTitulo" aria-describedby="dialogoTexto">
+      <h2 id="dialogoTitulo"></h2>
+      <p id="dialogoTexto"></p>
+      <div class="dialogo-acoes">
+        <button type="button" class="btn btn-secundario" id="dialogoNao">Cancelar</button>
+        <button type="button" class="btn btn-primario" id="dialogoSim">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/regras.js"></script>
+  <script src="assets/js/util.js"></script>
+  <script src="assets/js/armazem.js"></script>
+  <script src="assets/js/pdf.js"></script>
+  <script src="assets/js/efetivo-pdf.js"></script>
+  <script src="assets/js/efetivo.js"></script>
+  <script src="assets/js/servidor.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
