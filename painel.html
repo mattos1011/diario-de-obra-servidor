@@ -8,7 +8,7 @@
   <title>Painel · Diário de Obra</title>
   <link rel="icon" href="icones/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/painel.css?v=26">
+  <link rel="stylesheet" href="assets/css/painel.css">
 </head>
 <body>
 
@@ -18,21 +18,57 @@
       <div class="senha-icone" id="iconeSenha"></div>
       <h1>Painel restrito</h1>
 
-      <p class="ajuda">Digite a senha do painel para ver os registros de todos os engenheiros.</p>
-      <form id="formLogin" novalidate>
+      <!-- Primeiro acesso: ainda não existe senha guardada neste aparelho -->
+      <div id="senhaConfig" hidden>
+        <p class="ajuda">Crie uma senha para abrir o painel neste aparelho.</p>
+        <div class="campo">
+          <label class="rotulo" for="novaSenha">Nova senha</label>
+          <input class="entrada" id="novaSenha" type="password" autocomplete="new-password" minlength="4">
+        </div>
+        <div class="campo">
+          <label class="rotulo" for="confirmaSenha">Confirme a senha</label>
+          <input class="entrada" id="confirmaSenha" type="password" autocomplete="new-password" minlength="4">
+        </div>
+        <p class="erro" id="erroSenhaConfig"></p>
+        <button type="button" class="btn btn-primario btn-bloco btn-grande" id="btnCriarSenha">Criar senha e entrar</button>
+      </div>
+
+      <!-- Já existe senha: pede para entrar -->
+      <div id="senhaLogin" hidden>
+        <p class="ajuda">Digite a senha para abrir o painel.</p>
         <div class="campo">
           <label class="rotulo" for="senhaAtual">Senha</label>
           <input class="entrada" id="senhaAtual" type="password" autocomplete="current-password">
         </div>
-        <p class="erro" id="erroSenhaLogin" role="alert"></p>
-        <button type="submit" class="btn btn-primario btn-bloco btn-grande" id="btnEntrar">Entrar</button>
-      </form>
+        <p class="erro" id="erroSenhaLogin"></p>
+        <button type="button" class="btn btn-primario btn-bloco btn-grande" id="btnEntrar">Entrar</button>
+        <button type="button" class="link-apagado" id="btnEsqueci">Esqueci a senha</button>
+      </div>
 
-      <div class="aviso-servidor" id="avisoServidor" hidden></div>
+      <!-- Trocar senha (acessado de dentro do painel) -->
+      <div id="senhaTrocar" hidden>
+        <p class="ajuda">Digite a senha atual e escolha uma nova.</p>
+        <div class="campo">
+          <label class="rotulo" for="senhaTrocarAtual">Senha atual</label>
+          <input class="entrada" id="senhaTrocarAtual" type="password" autocomplete="current-password">
+        </div>
+        <div class="campo">
+          <label class="rotulo" for="senhaTrocarNova">Nova senha</label>
+          <input class="entrada" id="senhaTrocarNova" type="password" autocomplete="new-password" minlength="4">
+        </div>
+        <div class="campo">
+          <label class="rotulo" for="senhaTrocarConfirma">Confirme a nova senha</label>
+          <input class="entrada" id="senhaTrocarConfirma" type="password" autocomplete="new-password" minlength="4">
+        </div>
+        <p class="erro" id="erroSenhaTrocar"></p>
+        <button type="button" class="btn btn-primario btn-bloco btn-grande" id="btnSalvarNovaSenha">Salvar nova senha</button>
+        <button type="button" class="btn btn-texto btn-bloco" id="btnCancelarTrocar">Cancelar</button>
+      </div>
 
-      <p class="aviso-local">
-        A senha é a que você cadastrou no Cloudflare (variável PAINEL_SENHA).
-        Para trocar, mude lá e publique o site de novo.
+      <p class="aviso-local" id="avisoLocal">
+        Essa senha só protege o acesso neste aparelho e neste navegador — é uma trava simples,
+        não um sistema de login com servidor. Quem tiver acesso a este computador e ao arquivo
+        pode contornar essa proteção.
       </p>
     </div>
   </section>
@@ -45,7 +81,7 @@
         <p class="painel-topo-sub" id="painelResumo"></p>
       </div>
       <div class="painel-topo-acoes">
-        <button type="button" class="btn btn-texto btn-pequeno" id="btnAtualizar">Atualizar</button>
+        <button type="button" class="btn btn-texto btn-pequeno" id="btnTrocarSenha">Trocar senha</button>
         <button type="button" class="btn btn-secundario btn-pequeno" id="btnSair">Sair</button>
       </div>
     </header>
@@ -65,7 +101,7 @@
       </div>
     </div>
 
-    <div id="painelVazio" class="vazio" hidden>Ainda não chegou nenhum registro ao servidor.</div>
+    <div id="painelVazio" class="vazio" hidden>Ainda não há registros guardados neste aparelho.</div>
 
     <div id="gradeEmpresas" class="grade-empresas"></div>
 
@@ -84,7 +120,7 @@
           <thead>
             <tr>
               <th>Data</th><th>Código</th><th>Responsável</th><th>Atividade</th><th>Método</th>
-              <th>Tipo de obra</th><th>Ø</th><th>Cidade/UF</th><th>Clima</th><th>Produção</th><th>PI</th><th>PV</th><th>Fotos</th><th></th>
+              <th>Tipo de obra</th><th>Ø</th><th>Cidade/UF</th><th>Clima</th><th>Produção</th><th>PI</th><th>PV</th>
             </tr>
           </thead>
           <tbody id="corpoTabelaRegistros"></tbody>
@@ -109,7 +145,6 @@
   <script src="assets/js/util.js"></script>
   <script src="assets/js/armazem.js"></script>
   <script src="assets/js/pdf.js"></script>
-  <script src="assets/js/servidor.js?v=26"></script>
-  <script src="assets/js/painel.js?v=26"></script>
+  <script src="assets/js/painel.js"></script>
 </body>
 </html>

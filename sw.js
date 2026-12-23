@@ -1,11 +1,11 @@
 /* ============================================================
    Diário de Obra · sw.js
    Guarda os arquivos do aplicativo no aparelho para ele abrir
-   rápido e funcionar sem internet. Só cuida dos arquivos do site:
-   os endereços /api (o servidor) passam direto, sem cache.
+   rápido e funcionar sem internet. Não existe servidor para
+   conversar com: isto só cuida dos arquivos do site.
    Para forçar uma atualização nos aparelhos, troque o número da VERSAO.
    ============================================================ */
-const VERSAO = 'diario-obra-servidor-26';
+const VERSAO = 'diario-obra-simples-26';
 const CACHE = `app-${VERSAO}`;
 
 const ARQUIVOS_BASE = [
@@ -20,7 +20,6 @@ const ARQUIVOS_BASE = [
   './assets/js/efetivo-pdf.js',
   './assets/js/pdf.js',
   './assets/js/regras.js',
-  './assets/js/servidor.js',
   './assets/js/util.js',
   './assets/fontes/fira-sans-400.woff',
   './assets/fontes/fira-sans-500.woff',
@@ -57,8 +56,6 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // ex.: viacep.com.br — sempre direto na rede
-  if (url.pathname.startsWith('/api/')) return;     // servidor: sempre direto na rede, nunca do cache
-  if (url.pathname.endsWith('/painel.html') || url.pathname.endsWith('/painel')) return; // painel: sempre a versão nova
 
   // Navegação (abrir o aplicativo): serve o app-shell do cache e atualiza por trás.
   if (req.mode === 'navigate') {
